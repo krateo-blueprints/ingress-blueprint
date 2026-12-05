@@ -16,10 +16,17 @@
 #     retraction leaves the version in the registry, so a registry-versus-tags
 #     audit is blind to retraction by construction.
 #   - The one discriminating instrument is a text search over this repository's
-#     releases and issues. It was run for this repository and returned nothing
-#     (compare snowplow, where the same search finds 6 releases and 140 issues).
+#     releases and issues. Measured 2026-12-05, case-insensitive "retract":
+#       * over release names and bodies (`gh api repos/<repo>/releases`, all
+#         pages): snowplow 5 of 86 releases; this repository 0 of 9 releases;
+#       * over issues and pull requests (GitHub search, `repo:<repo> retracted`,
+#         all fields): snowplow 50; this repository 1, which is the pull
+#         request that added this file (see the next paragraph).
 #     It sees only what someone WROTE DOWN there; a retraction made by word of
 #     mouth, or described in other words, would not match it.
+#   - SELF-REFERENCE. A text search of this repository now matches this file and
+#     the pull request that added it. Those hits are self-references, not
+#     retractions: do not read them as evidence of a withdrawal.
 #
 # SCOPE. This repository publishes SEVEN charts, each built from its own top-level
 # directory and pushed to `oci://ghcr.io/krateo-blueprints/charts`, with

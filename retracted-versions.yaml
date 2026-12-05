@@ -1,0 +1,55 @@
+# RETRACTED VERSIONS OF THIS REPOSITORY'S CHARTS. AN EMPTY LIST DECLARES THE CHANNEL.
+#
+# WHAT `retracted: []` CLAIMS. That this repository HAS a retraction channel and
+# that nothing is listed in it. A pinning consumer (installer's pin gate) fetches
+# this file from the root of the default branch and refuses a pin on any version
+# listed here. An ABSENT file means "no information"; a consumer cannot tell that
+# from "nothing retracted", so the file exists on purpose.
+#
+# WHAT IT DOES NOT CLAIM. It is NOT a historical guarantee that no version of
+# these charts was ever retracted. It records only that none is declared here now.
+#
+# WHAT WAS CHECKED, WITH WHAT, AND WHAT THAT CANNOT SEE.
+#   - No external method can detect a silently retracted chart version. This was
+#     measured: five versions declared retracted elsewhere (snowplow 1.12.71, .72,
+#     .73, .91, .92) are still pullable, still tagged and still released. A
+#     retraction leaves the version in the registry, so a registry-versus-tags
+#     audit is blind to retraction by construction.
+#   - The one discriminating instrument is a text search over this repository's
+#     releases and issues. It was run for this repository and returned nothing
+#     (compare snowplow, where the same search finds 6 releases and 140 issues).
+#     It sees only what someone WROTE DOWN there; a retraction made by word of
+#     mouth, or described in other words, would not match it.
+#
+# SCOPE. This repository publishes SEVEN charts, each built from its own top-level
+# directory and pushed to `oci://ghcr.io/krateo-blueprints/charts`, with
+# `index_channel: operators`: agentgateway, cert-manager, cert-manager-issuers,
+# external-dns, gateway-api-crds, internal-ca-bundle and trust-manager. An entry
+# here can only concern one of those.
+#
+# THE ENTRY SCHEMA, for whoever adds the first real entry. Each entry carries:
+#
+#   - version: X              # EITHER a single version ...
+#     versions: [X, Y, Z]     # ... OR an explicit list -- NEVER both, and
+#                             # NEITHER may be empty.
+#     charts: [cert-manager]
+#     use: W                  # the version to pin INSTEAD
+#     reason: >-              # see below
+#
+# (Write `version` and `versions` as alternatives; the sketch above shows both
+# only to name them. An entry with both, or with an empty one, is malformed.)
+#
+# A RANGE IS WRITTEN AS THE EXPLICIT LIST OF ITS VERSIONS, never as bounds. A
+# bound such as ">=1.2.0 <1.4.0" makes the reader guess which versions were
+# really published in between, and guessing is how a good version gets refused.
+#
+# THE REASON MUST SEPARATE WHAT WAS MEASURED FROM WHAT WAS INFERRED. Say which
+# behaviour was observed, on which version, and how; then say separately what is
+# only believed to follow from it. A reader deciding whether to override the
+# retraction needs to know which half they are overriding.
+#
+# DO NOT LIST A VERSION MERELY BECAUSE IT WAS SUPERSEDED. A version that a better
+# one replaced is not retracted: listing it would claim it is worse than its
+# neighbours, and that is a claim about the version, not about the release
+# order. This list is for versions that must not be pinned, not for old ones.
+retracted: []

@@ -35,3 +35,22 @@ cert-manager:
     kind: ControllerConfiguration
     gatewayAPI:
       enabled: true
+
+  # A Certificate owns the Secret it issues, so deleting the Certificate deletes
+  # the Secret. Upstream defaults this to false.
+  #
+  # With the upstream default, deleting a Certificate leaves its TLS Secret behind,
+  # orphaned. A later Certificate of the same name then finds that Secret already
+  # present and adopts it instead of issuing new key material, so a rotation or a
+  # re-issue silently keeps the OLD private key and certificate. Nothing reports an
+  # error: the Certificate looks healthy while serving stale material.
+  #
+  # This blueprint exists to back a Gateway API edge whose HTTPS listeners reference
+  # those Secrets by name. That is exactly where a stale Secret is hardest to notice:
+  # the listener resolves happily against the leftover Secret, so the edge keeps
+  # serving the old certificate with no signal that anything is wrong.
+  #
+  # Note this makes Secret lifetime follow Certificate lifetime: removing a
+  # Certificate now removes its serving Secret too. That is the intended behaviour
+  # here, but it has not been exercised on a cluster yet.
+  enableCertificateOwnerRef: true

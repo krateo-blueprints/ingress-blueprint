@@ -7,7 +7,7 @@ description: >-
   blueprint); it deliberately does NOT install it.
 type: application
 version: CHART_VERSION
-appVersion: "v1.21.1"
+appVersion: "v1.21.4"
 home: https://krateo.io
 keywords: [krateo, platformops, tls, cert-manager]
 # The repository that builds this chart. It renders only cert-manager/trust-manager custom

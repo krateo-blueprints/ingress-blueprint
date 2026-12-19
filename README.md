@@ -15,7 +15,7 @@ up the whole edge from one Installer CR, with no BYO step.
 
 | blueprint | what it installs |
 |---|---|
-| `gateway-api-crds` | The upstream Kubernetes Gateway API **standard CRDs** (`GatewayClass`, `Gateway`, `HTTPRoute`, `ReferenceGrant`, `GRPCRoute`), bundle-version v1.3.0. |
+| `gateway-api-crds` | The upstream Kubernetes Gateway API **standard CRDs** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `ListenerSet`, `TLSRoute`, `TCPRoute`, `UDPRoute`, `BackendTLSPolicy`) and the `safe-upgrades` ValidatingAdmissionPolicy, bundle-version v1.7.1. |
 | `agentgateway` | Upstream **agentgateway** controller plus the platform `GatewayClass` + `Gateway`. |
 | `cert-manager` | Upstream **cert-manager** operator + CRDs, with Gateway API support on. |
 | `cert-manager-issuers` | The platform's **ClusterIssuers**: an internal self-signed CA chain and optional public ACME issuers. |

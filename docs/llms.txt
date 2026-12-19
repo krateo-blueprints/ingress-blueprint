@@ -6,7 +6,7 @@ is a Helm chart plus a values.schema.json that core-provider turns into a Compos
 Enabling features.ingress on the Installer stands up the whole edge from one Installer CR.
 
 ## Charts
-- gateway-api-crds: upstream Gateway API standard CRDs (v1.3.0), no tunable values.
+- gateway-api-crds: upstream Gateway API standard CRDs (v1.7.1), no tunable values.
 - agentgateway: upstream agentgateway controller + platform GatewayClass and Gateway.
 - cert-manager: upstream cert-manager operator + CRDs, Gateway API support on.
 - cert-manager-issuers: platform ClusterIssuers (internal CA, ACME HTTP-01, ACME DNS-01).

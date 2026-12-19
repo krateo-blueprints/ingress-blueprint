@@ -36,7 +36,7 @@ jobs:
   # have succeeded: `needs:` with no `if:` accepts only success, so a failed, skipped or cancelled preflight pushes
   # nothing.
   release-preflight:
-    uses: krateo-blueprints/charts/.github/workflows/release-preflight.yaml@8250e1ba39066b80c8fc52067aaaf4363688cb65 # 1.12.0
+    uses: krateo-blueprints/charts/.github/workflows/release-preflight.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
     permissions:
       contents: read
     with:

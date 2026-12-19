@@ -6,7 +6,7 @@ description: >-
   blueprint, which depends on this one.
 type: application
 version: CHART_VERSION
-appVersion: "v1.21.1"
+appVersion: "v1.22.0"
 home: https://krateo.io
 keywords: [krateo, platformops, tls, cert-manager]
 sources:
@@ -14,5 +14,5 @@ sources:
   - https://github.com/cert-manager/cert-manager
 dependencies:
   - name: cert-manager
-    version: "v1.21.1"
+    version: "v1.22.0"
     repository: https://charts.jetstack.io

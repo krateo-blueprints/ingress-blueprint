@@ -280,7 +280,7 @@ jobs:
       # chart, after the registry login above.
       - name: Locate the shared chart push
         id: chart-push
-        uses: krateo-platformops/.github/.github/actions/chart-push@3ff640fd0dbef64c29b7a63a88b98da7f99e8052 # 1.0.1
+        uses: krateo-platformops/.github/.github/actions/chart-push@c27f2bb86daea48a51948cd166910502414b0bf9 # 3.10.7
 
       - name: Push every chart to GHCR
         env:

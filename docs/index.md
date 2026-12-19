@@ -28,7 +28,7 @@ wrapping the upstream charts as dependencies rather than vendoring their templat
 
 | Chart | Installs | Upstream |
 |---|---|---|
-| `gateway-api-crds` | The Kubernetes Gateway API **standard CRDs** (`GatewayClass`, `Gateway`, `HTTPRoute`, `ReferenceGrant`, `GRPCRoute`), bundle-version v1.3.0. | kubernetes-sigs/gateway-api |
+| `gateway-api-crds` | The Kubernetes Gateway API **standard CRDs** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `ListenerSet`, `TLSRoute`, `TCPRoute`, `UDPRoute`, `BackendTLSPolicy`) and the `safe-upgrades` ValidatingAdmissionPolicy, bundle-version v1.7.1. | kubernetes-sigs/gateway-api |
 | `agentgateway` | The upstream **agentgateway** controller plus the platform `GatewayClass` + `Gateway`. | agentgateway/agentgateway |
 | `cert-manager` | Upstream **cert-manager** operator + CRDs (with Gateway API support on). | cert-manager/cert-manager |
 | `cert-manager-issuers` | The platform's **ClusterIssuers**: an internal self-signed CA chain and optional public ACME issuers. | cert-manager/cert-manager |

@@ -106,7 +106,7 @@ any other upstream value remains reachable as an escape hatch.
 
 ## gateway-api-crds
 
-No tunable values. Ships the upstream standard CRDs (bundle-version v1.3.0) verbatim; upgrade
+No tunable values. Ships the upstream standard CRDs (bundle-version v1.7.1) verbatim; upgrade
 by re-vendoring `files/standard-install.yaml` and bumping the chart `appVersion`.
 
 Every CRD is rendered with `helm.sh/resource-policy: keep`: helm never deletes them, whether a

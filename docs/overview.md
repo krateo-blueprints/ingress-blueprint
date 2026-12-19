@@ -35,7 +35,7 @@ subchart's values are rejected.
 ## The charts
 
 - **`gateway-api-crds`** — ships the upstream Gateway API standard CRDs (bundle-version
-  v1.3.0) verbatim. Shared edge infrastructure the Gateway, the `HTTPRoute`s and the ACME
+  v1.7.1) verbatim. Shared edge infrastructure the Gateway, the `HTTPRoute`s and the ACME
   `gatewayRef` all require. No tunable values.
 - **`agentgateway`** — bundles the upstream agentgateway controller (and its CRDs chart) and
   renders the platform `GatewayClass` + `Gateway`, which upstream does not ship. The

@@ -67,8 +67,10 @@ tests:
           name: webhook
           webhook:
             image:
-              repository: registry.example/webhook-provider
-              tag: v1.0.0
+              repository: registry.k8s.io/external-dns/external-dns
+              tag: v0.21.0
+            args:
+              - --webhook-flag=1
         txtOwnerId: ci
         domainFilters: [example.com]
         env:
@@ -81,7 +83,16 @@ tests:
         template: charts/external-dns/templates/deployment.yaml
       - equal:
           path: spec.template.spec.containers[1].image
-          value: registry.example/webhook-provider:v1.0.0
+          value: registry.k8s.io/external-dns/external-dns:v0.21.0
+        template: charts/external-dns/templates/deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].name
+          value: webhook
+        template: charts/external-dns/templates/deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].args
+          value:
+            - --webhook-flag=1
         template: charts/external-dns/templates/deployment.yaml
 
   - it: rejects an empty provider name

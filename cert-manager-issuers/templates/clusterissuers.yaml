@@ -101,8 +101,12 @@ spec:
 {{- if not .Values.acmeDns01.email }}
 {{- fail "cert-manager-issuers: acmeDns01.enabled is true but acmeDns01.email is empty. ACME registration requires an account email." }}
 {{- end }}
-{{- if not .Values.acmeDns01.cloudflare.apiTokenSecretRef.name }}
-{{- fail "cert-manager-issuers: acmeDns01 requires cloudflare.apiTokenSecretRef.name — the API token Secret is placed out-of-band and only referenced here." }}
+{{- if .Values.acmeDns01.solver }}
+{{- if ne (len .Values.acmeDns01.solver) 1 }}
+{{- fail "cert-manager-issuers: acmeDns01.solver must have exactly one key, the DNS provider block of an ACME dns01 solver (for example route53, cloudDNS, azureDNS or webhook)." }}
+{{- end }}
+{{- else if not .Values.acmeDns01.cloudflare.apiTokenSecretRef.name }}
+{{- fail "cert-manager-issuers: acmeDns01 requires either solver or cloudflare.apiTokenSecretRef.name — the API token Secret is placed out-of-band and only referenced here." }}
 {{- end }}
 ---
 {{/*
@@ -130,8 +134,17 @@ spec:
       name: {{ .Values.acmeDns01.name }}-account-key
     solvers:
       - dns01:
+          {{- if .Values.acmeDns01.solver }}
+          {{/*
+            Passed through verbatim: the object is cert-manager's own ACMEChallengeSolverDNS01
+            (one provider key). This chart does not know provider names; cert-manager's CRD
+            validates the inside. When solver is set, the cloudflare shorthand below is ignored.
+          */}}
+          {{- toYaml .Values.acmeDns01.solver | nindent 10 }}
+          {{- else }}
           cloudflare:
             apiTokenSecretRef:
               name: {{ .Values.acmeDns01.cloudflare.apiTokenSecretRef.name }}
               key: {{ .Values.acmeDns01.cloudflare.apiTokenSecretRef.key }}
+          {{- end }}
 {{- end }}

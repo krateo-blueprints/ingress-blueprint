@@ -56,3 +56,13 @@ acmeDns01:
       # Must live in the namespace cert-manager runs in (its cluster resource namespace).
       name: cloudflare-api-token
       key: api-token
+  # Any other DNS provider: the ACME dns01 solver object, passed verbatim to the
+  # ClusterIssuer. Exactly one key (the provider), opaque inside; cert-manager validates
+  # it. When set, the `cloudflare` block above is ignored. Example:
+  #
+  #   solver:
+  #     route53:
+  #       region: eu-west-1
+  #       hostedZoneID: Z123
+  #
+  # Unset by default (the Cloudflare shorthand applies).

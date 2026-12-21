@@ -112,5 +112,5 @@ is baked into the schemas now: **verify a curated field in the running pod, not 
 Provider API tokens are never part of any blueprint. They are referenced from a Secret placed
 out-of-band, so no token appears in a blueprint's values, a Composition CR, or a rendered
 manifest. `external-dns` uses the upstream `env` form; `cert-manager-issuers`' DNS-01 issuer
-takes an `apiTokenSecretRef`. An HTTP-01 solver through the Gateway needs no credential at
+takes either a verbatim `solver` object (any provider, referencing its credential Secret) or the Cloudflare `apiTokenSecretRef` shorthand. An HTTP-01 solver through the Gateway needs no credential at
 all.

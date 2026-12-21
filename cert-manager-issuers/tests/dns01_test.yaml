@@ -37,3 +37,76 @@ tests:
           path: metadata.name
           value: krateo-acme-dns01
         documentIndex: 2
+
+  - it: passes a non-cloudflare solver through verbatim
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          route53:
+            region: eu-west-1
+            hostedZoneID: Z123
+            role: arn:aws:iam::000000000000:role/dns
+    asserts:
+      - equal:
+          path: spec.acme.solvers
+          value:
+            - dns01:
+                route53:
+                  region: eu-west-1
+                  hostedZoneID: Z123
+                  role: arn:aws:iam::000000000000:role/dns
+        documentIndex: 3
+
+  - it: does not look inside the solver
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          someFutureProvider:
+            anything: [1, 2]
+            nested:
+              x: y
+    asserts:
+      - equal:
+          path: spec.acme.solvers[0].dns01.someFutureProvider.nested.x
+          value: y
+        documentIndex: 3
+
+  - it: the solver takes the place of the cloudflare shorthand
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          webhook:
+            groupName: acme.example.com
+            solverName: x
+    asserts:
+      - notExists:
+          path: spec.acme.solvers[0].dns01.cloudflare
+        documentIndex: 3
+
+  - it: rejects a solver with no key
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver: {}
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a solver with two keys
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          route53:
+            region: eu-west-1
+          cloudDNS:
+            project: p
+    asserts:
+      - failedTemplate: {}

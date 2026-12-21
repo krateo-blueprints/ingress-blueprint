@@ -109,9 +109,16 @@
           "title": "ACME server",
           "default": "https://acme-v02.api.letsencrypt.org/directory"
         },
+        "solver": {
+          "type": "object",
+          "title": "DNS-01 solver",
+          "description": "The ACME dns01 solver, passed verbatim to the ClusterIssuer: an object with exactly one key naming the DNS provider (cert-manager's own field, for example route53, cloudDNS, azureDNS, cloudflare, rfc2136 or webhook) whose value is that provider's configuration. This chart does not enumerate or validate the provider; cert-manager's CRD validates the inside. When set, the `cloudflare` shorthand is ignored. Credentials are referenced from Secrets placed out-of-band, never carried here.",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
         "cloudflare": {
           "type": "object",
-          "title": "Cloudflare",
+          "title": "Cloudflare (shorthand)",
           "properties": {
             "apiTokenSecretRef": {
               "type": "object",
@@ -133,7 +140,8 @@
                 }
               }
             }
-          }
+          },
+          "description": "Cloudflare shorthand, used when `solver` is not set. Prefer `solver`."
         }
       }
     }

@@ -1,0 +1,5 @@
+# CI-only render input for internal-ca-bundle's required target.namespaces, which values.yaml
+# deliberately does not carry. Not packaged.
+target:
+  namespaces:
+    - krateo-system

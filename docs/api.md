@@ -91,11 +91,13 @@ Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-d
     pinned upstream chart accepts, passed as `--provider=<name>`. `provider` is required too.
   - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.
   - `extraArgs` — object (flag name to value), default `{}`, passed through to upstream.
-  - `domainFilters` — array of strings, default `[]`.
-  - `policy` — enum `sync`/`upsert-only`/`create-only`, default `upsert-only`.
+  - `domainFilters` — array of strings, **required**, no default.
+  - `policy` — enum `sync`/`upsert-only`/`create-only`. The schema's `default` says `upsert-only`,
+    but `values.yaml` sets `sync` and core-provider makes the generated default follow
+    `values.yaml`, so the default a claim gets is `sync`.
   - `sources` — array, item enum `gateway-httproute`/`service`/`ingress`/`gateway-grpcroute`,
     default `[gateway-httproute, service]`.
-  - `txtOwnerId` — string.
+  - `txtOwnerId` — string, **required**, no default.
   - `env` — array of objects (each requires `name`; optional `valueFrom.secretKeyRef` with
     required `name`, `key`).
 - `global` — Helm global values.

@@ -109,31 +109,19 @@
           "title": "ACME server",
           "default": "https://acme-v02.api.letsencrypt.org/directory"
         },
+        "solver": {
+          "type": "object",
+          "title": "DNS-01 solver",
+          "description": "The ACME dns01 solver, passed verbatim to the ClusterIssuer: an object with exactly one key naming the DNS provider (cert-manager's own field, for example cloudflare, route53, cloudDNS, azureDNS, rfc2136 or webhook) whose value is that provider's configuration. Required when enabled (checked at render). This chart does not enumerate or validate the provider; cert-manager's CRD validates the inside. Credentials are referenced from Secrets placed out-of-band, never carried here.",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "x-kubernetes-preserve-unknown-fields": true
+        },
         "cloudflare": {
           "type": "object",
-          "title": "Cloudflare",
-          "properties": {
-            "apiTokenSecretRef": {
-              "type": "object",
-              "title": "API token reference",
-              "description": "Reference to a Secret holding the Cloudflare API token. Placed out-of-band; never part of this blueprint.",
-              "required": [
-                "name",
-                "key"
-              ],
-              "properties": {
-                "name": {
-                  "type": "string",
-                  "title": "Secret name"
-                },
-                "key": {
-                  "type": "string",
-                  "title": "Secret key",
-                  "default": "api-token"
-                }
-              }
-            }
-          }
+          "title": "Removed",
+          "description": "REMOVED. Rendering fails when this is set. Use solver: {cloudflare: {apiTokenSecretRef: {name, key}}}.",
+          "x-kubernetes-preserve-unknown-fields": true
         }
       }
     }

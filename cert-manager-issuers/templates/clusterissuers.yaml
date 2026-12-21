@@ -97,12 +97,19 @@ spec:
                 kind: Gateway
 {{- end }}
 
+{{- /* An old cloudflare value must never be silently ignored, enabled or not. */}}
+{{- if hasKey .Values.acmeDns01 "cloudflare" }}
+{{- fail "cert-manager-issuers: acmeDns01.cloudflare was removed. Pass the ACME dns01 solver itself under acmeDns01.solver, for example:\n  acmeDns01:\n    solver:\n      cloudflare:\n        apiTokenSecretRef:\n          name: cloudflare-api-token\n          key: api-token" }}
+{{- end }}
 {{- if .Values.acmeDns01.enabled }}
 {{- if not .Values.acmeDns01.email }}
 {{- fail "cert-manager-issuers: acmeDns01.enabled is true but acmeDns01.email is empty. ACME registration requires an account email." }}
 {{- end }}
-{{- if not .Values.acmeDns01.cloudflare.apiTokenSecretRef.name }}
-{{- fail "cert-manager-issuers: acmeDns01 requires cloudflare.apiTokenSecretRef.name — the API token Secret is placed out-of-band and only referenced here." }}
+{{- if not .Values.acmeDns01.solver }}
+{{- fail "cert-manager-issuers: acmeDns01.enabled is true but acmeDns01.solver is not set. solver is the ACME dns01 solver object with exactly one key naming the DNS provider (for example cloudflare, route53, cloudDNS, azureDNS or webhook)." }}
+{{- end }}
+{{- if ne (len .Values.acmeDns01.solver) 1 }}
+{{- fail "cert-manager-issuers: acmeDns01.solver must have exactly one key, the DNS provider block of an ACME dns01 solver." }}
 {{- end }}
 ---
 {{/*
@@ -130,8 +137,10 @@ spec:
       name: {{ .Values.acmeDns01.name }}-account-key
     solvers:
       - dns01:
-          cloudflare:
-            apiTokenSecretRef:
-              name: {{ .Values.acmeDns01.cloudflare.apiTokenSecretRef.name }}
-              key: {{ .Values.acmeDns01.cloudflare.apiTokenSecretRef.key }}
+          {{- /*
+            Passed through verbatim: the object is cert-manager's own ACMEChallengeSolverDNS01
+            (one provider key). This chart does not know provider names; cert-manager's CRD
+            validates the inside.
+          */ -}}
+          {{- toYaml .Values.acmeDns01.solver | nindent 10 }}
 {{- end }}

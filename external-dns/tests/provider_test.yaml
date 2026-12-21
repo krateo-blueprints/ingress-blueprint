@@ -1,0 +1,23 @@
+suite: external-dns provider selection
+templates:
+  - "charts/external-dns/templates/*.yaml"
+release:
+  name: ed
+tests:
+  # Golden: today's Cloudflare values. The snapshot under __snapshot__ was recorded from
+  # main BEFORE the schema changed, so it pins the render byte for byte.
+  - it: renders the cloudflare values exactly as before
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: ci-secret
+                key: api-token
+    asserts:
+      - matchSnapshot: {}

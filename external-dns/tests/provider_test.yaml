@@ -21,3 +21,78 @@ tests:
                 key: api-token
     asserts:
       - matchSnapshot: {}
+
+  - it: renders a provider that was never in the old enum, with its flags and environment
+    set:
+      external-dns:
+        provider:
+          name: digitalocean
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: DO_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: do-secret
+                key: token
+        extraArgs:
+          zone-id-filter: [zone-a, zone-b]
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --provider=digitalocean
+        template: charts/external-dns/templates/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --zone-id-filter=zone-a
+        template: charts/external-dns/templates/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --zone-id-filter=zone-b
+        template: charts/external-dns/templates/deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: DO_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: do-secret
+                key: token
+        template: charts/external-dns/templates/deployment.yaml
+
+  - it: passes provider.webhook through to the upstream sidecar
+    set:
+      external-dns:
+        provider:
+          name: webhook
+          webhook:
+            image:
+              repository: registry.example/webhook-provider
+              tag: v1.0.0
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: TOKEN
+            value: x
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --provider=webhook
+        template: charts/external-dns/templates/deployment.yaml
+      - equal:
+          path: spec.template.spec.containers[1].image
+          value: registry.example/webhook-provider:v1.0.0
+        template: charts/external-dns/templates/deployment.yaml
+
+  - it: rejects an empty provider name
+    set:
+      external-dns:
+        provider:
+          name: ""
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate: {}

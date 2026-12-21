@@ -84,7 +84,10 @@ Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-d
 
 - `external-dns` (required `domainFilters`, `txtOwnerId`, `env`; **not**
   `additionalProperties: false`, so extra upstream values remain reachable):
-  - `provider.name` — enum `cloudflare`/`google`/`aws`/`azure`, default `cloudflare`.
+  - `provider.name` — non-empty string, default `cloudflare`. Not an enum: any provider the pinned
+    upstream chart accepts, passed as `--provider=<name>`.
+  - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.
+  - `extraArgs` — object (flag name to value), default `{}`, passed through to upstream.
   - `domainFilters` — array of strings, default `[]`.
   - `policy` — enum `sync`/`upsert-only`/`create-only`, default `upsert-only`.
   - `sources` — array, item enum `gateway-httproute`/`service`/`ingress`/`gateway-grpcroute`,

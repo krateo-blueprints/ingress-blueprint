@@ -107,3 +107,30 @@ tests:
             value: x
     asserts:
       - failedTemplate: {}
+
+  - it: fails when provider is omitted entirely, instead of letting upstream default to aws
+    set:
+      external-dns:
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "provider"
+
+  - it: fails when provider has no name
+    set:
+      external-dns:
+        provider:
+          webhook:
+            args: [--a]
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "name"

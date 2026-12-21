@@ -15,8 +15,16 @@
 # The names are less pretty; they take effect.
 
 external-dns:
+  # The DNS provider has NO default: provider.name is required. The empty string below is not
+  # a default, it is a tripwire. Upstream falls back to `aws` when the key is absent, and a
+  # parent chart cannot tell "absent" from upstream's own default (Helm merges the subchart's
+  # defaults into these values before any template or guard runs), so an omitted provider would
+  # render --provider=aws with no error. An empty name overrides upstream's default and fails
+  # the schema (minLength 1), so omitting `provider` fails loudly instead.
+  # Any provider the upstream chart supports is accepted (--provider=<name>); provider
+  # settings go in `env` and `extraArgs`. Example: provider: {name: cloudflare}
   provider:
-    name: cloudflare
+    name: ""
 
   # Zones this instance may manage. Required — an empty list lets external-dns
   # modify every zone the credential can reach.

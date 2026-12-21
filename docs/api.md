@@ -82,10 +82,10 @@ Schema title *Internal CA trust bundle*. `additionalProperties: false`. Required
 
 Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-dns`.
 
-- `external-dns` (required `domainFilters`, `txtOwnerId`, `env`; **not**
+- `external-dns` (required `provider`, `domainFilters`, `txtOwnerId`, `env`; **not**
   `additionalProperties: false`, so extra upstream values remain reachable):
-  - `provider.name` — non-empty string, default `cloudflare`. Not an enum: any provider the pinned
-    upstream chart accepts, passed as `--provider=<name>`.
+  - `provider.name` — **required** non-empty string, no default. Not an enum: any provider the
+    pinned upstream chart accepts, passed as `--provider=<name>`. `provider` is required too.
   - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.
   - `extraArgs` — object (flag name to value), default `{}`, passed through to upstream.
   - `domainFilters` — array of strings, default `[]`.

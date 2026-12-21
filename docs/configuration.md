@@ -94,7 +94,7 @@ because Helm cannot carry a curated top-level field into the subchart (see
 
 | Key (under `external-dns.external-dns`) | Type | Default | Notes |
 |---|---|---|---|
-| `provider.name` | string | `cloudflare` | Any provider the upstream external-dns chart and image support, passed as `--provider=<name>`; `webhook` selects an out-of-tree provider. Not an enum. |
+| `provider.name` | string | none | **Required, no default** (upstream would silently use `aws`). Any provider the upstream external-dns chart and image support, passed as `--provider=<name>`; `webhook` selects an out-of-tree provider. Not an enum. |
 | `provider.webhook` | object | unset | Upstream's out-of-tree provider sidecar, used with `provider.name: webhook`. Passed through untouched. |
 | `extraArgs` | object | `{}` | Extra external-dns flags (flag name to value; a list value repeats the flag), for provider settings that are not credentials. Passed through untouched. |
 | `domainFilters` | list | `[]` | **Required.** Zones this instance may manage. An empty list allows every zone the credential can reach — strongly discouraged. |

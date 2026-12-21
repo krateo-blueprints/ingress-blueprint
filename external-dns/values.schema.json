@@ -18,6 +18,7 @@
       "title": "ExternalDNS settings",
       "description": "Settings for the upstream external-dns chart. These are the upstream chart's own value names: Helm requires subchart values to live under a key named after the subchart and cannot compute them at render time, so a curated surface at the top level would be silently ignored.",
       "required": [
+        "provider",
         "domainFilters",
         "txtOwnerId",
         "env"
@@ -33,14 +34,14 @@
             "name": {
               "type": "string",
               "title": "Provider name",
-              "description": "The external-dns provider, passed to the workload as --provider=<name>. Any value the pinned upstream chart and image accept works (see the provider list in the upstream chart README), and `webhook` selects an out-of-tree provider configured under provider.webhook. This blueprint does not enumerate providers. Provider settings go in `env` (credentials from a Secret) and `extraArgs`.",
-              "minLength": 1,
-              "default": "cloudflare"
+              "description": "The external-dns provider, passed to the workload as --provider=<name>. Any value the pinned upstream chart and image accept works (see the provider list in the upstream chart README), and `webhook` selects an out-of-tree provider configured under provider.webhook. This blueprint does not enumerate providers and has no default: omitting it fails. Provider settings go in `env` (credentials from a Secret) and `extraArgs`.",
+              "minLength": 1
             },
             "webhook": {
               "type": "object",
               "title": "Webhook provider",
-              "description": "Upstream's provider.webhook: the sidecar container for an out-of-tree provider, used when provider.name is `webhook`. Passed through untouched; its content is validated by the upstream chart."
+              "description": "Upstream's provider.webhook: the sidecar container for an out-of-tree provider, used when provider.name is `webhook`. Passed through untouched; its content is validated by the upstream chart.",
+              "x-kubernetes-preserve-unknown-fields": true
             }
           }
         },
@@ -102,6 +103,11 @@
                 "title": "Variable name",
                 "description": "Provider-specific variable name."
               },
+              "value": {
+                "type": "string",
+                "title": "Literal value",
+                "description": "A literal value, for non-secret settings. Credentials belong in valueFrom.secretKeyRef."
+              },
               "valueFrom": {
                 "type": "object",
                 "title": "Source",
@@ -134,7 +140,8 @@
           "title": "Extra arguments",
           "description": "Extra command-line flags for external-dns as the upstream chart's map form: flag name to value (a list value repeats the flag). This is where provider-specific settings that are not credentials go. Passed through untouched; the upstream chart's list form is not accepted here because a CRD cannot type a field as both.",
           "type": "object",
-          "default": {}
+          "default": {},
+          "x-kubernetes-preserve-unknown-fields": true
         }
       }
     }

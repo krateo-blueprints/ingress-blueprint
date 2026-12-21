@@ -5,6 +5,8 @@
 # render time, so a curated top-level surface would never reach the workload (see the
 # repo README, "Where a curated surface can and cannot go").
 external-dns:
+  provider:
+    name: cloudflare
   txtOwnerId: ci
   env:
     - name: CF_API_TOKEN

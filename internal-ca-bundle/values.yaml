@@ -20,6 +20,7 @@ name: krateo-internal-ca
 target:
   # The key the CA certificate is written under in each target ConfigMap.
   key: ca.crt
-  # The namespaces to write the ConfigMap in. Required, and refused when empty: a Bundle
+  # namespaces: the namespaces to write the ConfigMap in. REQUIRED and deliberately not set
+  # here: a placeholder would satisfy the schema's `required` and let a claim that omits it
+  # through, to fail only at render time. An empty list is still refused at render: a Bundle
   # without a namespace selector writes to every namespace in the cluster.
-  namespaces: []

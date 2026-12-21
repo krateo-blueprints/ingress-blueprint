@@ -1,0 +1,24 @@
+suite: internal-ca-bundle required values carry no placeholder
+templates:
+  - templates/bundle.yaml
+tests:
+  - it: renders the namespaces it is given
+    set:
+      target:
+        namespaces: [krateo-system, team-a]
+    asserts:
+      - equal:
+          path: spec.target.namespaceSelector.matchExpressions[0].values
+          value: [krateo-system, team-a]
+
+  - it: refuses a claim that omits target.namespaces
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses an empty target.namespaces, which would select every namespace
+    set:
+      target:
+        namespaces: []
+    asserts:
+      - failedTemplate:
+          errorPattern: "target.namespaces is empty"

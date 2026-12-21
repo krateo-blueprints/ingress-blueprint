@@ -31,21 +31,20 @@ external-dns:
   # (see the note on txtOwnerId and env below). An empty list lets external-dns modify every
   # zone the credential can reach, and is refused with policy sync.
 
-  # sync = create AND delete records to match cluster state (records disappear
-  # when their Service/Gateway does, including on teardown). upsert-only = never
-  # delete. See the README: `sync` is what removes stale records, and also what
-  # removed the demo's records when its cluster was rebuilt.
+  # upsert-only (the default, same as the schema) creates and updates records and never deletes
+  # one. sync = create AND delete records to match cluster state: records disappear when their
+  # Service/Gateway does, including on teardown, and it removed the demo's records when its
+  # cluster was rebuilt. sync is an explicit opt-in, so a chart installed on its own never
+  # deletes DNS records without anyone choosing it.
   #
-  # Default is `sync` because this instance is the trial edge: when a trial child
-  # is torn down its HTTPRoutes are deleted, and only `sync` deletes the matching
-  # A/CNAME records — with upsert-only they leak, accumulating dead names against
-  # the same zone every expired trial (the P0.4 DNS-leak this closes). `sync` is
-  # made safe here by two render guards that always run: txtOwnerId is required,
-  # so external-dns only ever deletes records whose ownership TXT it wrote (it
-  # never touches a foreign record); and `sync` with empty domainFilters is
-  # rejected outright, so it can never reach beyond the zones you name. Set
-  # policy back to upsert-only only for a shared zone you deliberately never prune.
-  policy: sync
+  # A trial edge wants sync: when a trial child is torn down its HTTPRoutes are deleted, and
+  # only sync deletes the matching A/CNAME records (with upsert-only they leak, accumulating dead
+  # names against the same zone). The platform installer passes its own policy, so this default
+  # does not change what the platform installs. sync is made safe by two render guards that always
+  # run: txtOwnerId is required, so external-dns only ever deletes records whose ownership TXT it
+  # wrote (it never touches a foreign record); and sync with empty domainFilters is rejected
+  # outright, so it can never reach beyond the zones you name.
+  policy: upsert-only
 
   # gateway-httproute is required for the agentgateway edge.
   sources:

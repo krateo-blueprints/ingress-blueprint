@@ -66,6 +66,7 @@ tests:
       external-dns:
         provider:
           name: cloudflare
+        policy: sync
         txtOwnerId: ci
         env:
           - name: CF_API_TOKEN

@@ -98,6 +98,15 @@ jobs:
           python3 -I hack/check_required_placeholders.py --self-test
           python3 -I hack/check_required_placeholders.py .
 
+      # A schema default that values.yaml contradicts means a chart installed alone and a claim
+      # through core-provider behave differently. Self-test first: it accepts a match and refuses
+      # a mismatch.
+      - name: Schema defaults equal values.yaml
+        run: |
+          set -euo pipefail
+          python3 -I hack/check_schema_defaults_match_values.py --self-test
+          python3 -I hack/check_schema_defaults_match_values.py .
+
   # The external-dns chart has no default provider, and holds that with a null that deletes the
   # upstream default. How Helm treats such a null has differed between versions, and helm-unittest
   # renders with its own engine, so this runs `helm template` under the Helm the composition

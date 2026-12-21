@@ -1,0 +1,54 @@
+suite: external-dns policy default
+templates:
+  - templates/guards.yaml
+  - "charts/external-dns/templates/deployment.yaml"
+release:
+  name: ed
+tests:
+  - it: renders --policy=upsert-only when policy is not set
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --policy=upsert-only
+        template: charts/external-dns/templates/deployment.yaml
+
+  - it: renders --policy=sync only when it is chosen
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        policy: sync
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --policy=sync
+        template: charts/external-dns/templates/deployment.yaml
+
+  - it: refuses policy sync without domainFilters
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        policy: sync
+        txtOwnerId: ci
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "policy=sync with empty domainFilters"
+        template: templates/guards.yaml

@@ -11,6 +11,7 @@ tests:
       external-dns:
         provider:
           name: cloudflare
+        policy: sync
         txtOwnerId: ci
         domainFilters: [example.com]
         env:

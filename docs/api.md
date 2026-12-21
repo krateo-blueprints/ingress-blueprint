@@ -92,9 +92,8 @@ Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-d
   - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.
   - `extraArgs` — object (flag name to value), default `{}`, passed through to upstream.
   - `domainFilters` — array of strings, **required**, no default.
-  - `policy` — enum `sync`/`upsert-only`/`create-only`. The schema's `default` says `upsert-only`,
-    but `values.yaml` sets `sync` and core-provider makes the generated default follow
-    `values.yaml`, so the default a claim gets is `sync`.
+  - `policy` — enum `sync`/`upsert-only`/`create-only`, default `upsert-only`. `sync` is the explicit
+    opt-in that also deletes records.
   - `sources` — array, item enum `gateway-httproute`/`service`/`ingress`/`gateway-grpcroute`,
     default `[gateway-httproute, service]`.
   - `txtOwnerId` — string, **required**, no default.

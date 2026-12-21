@@ -8,6 +8,8 @@ tests:
   - it: values.yaml carries none of the required keys
     set:
       external-dns:
+        provider:
+          name: cloudflare
         txtOwnerId: ci
         domainFilters: [example.com]
         env:
@@ -21,6 +23,8 @@ tests:
   - it: refuses a claim that omits txtOwnerId
     set:
       external-dns:
+        provider:
+          name: cloudflare
         domainFilters: [example.com]
         env:
           - name: CF_API_TOKEN
@@ -33,6 +37,8 @@ tests:
   - it: refuses a claim that omits env
     set:
       external-dns:
+        provider:
+          name: cloudflare
         txtOwnerId: ci
         domainFilters: [example.com]
     asserts:
@@ -43,6 +49,8 @@ tests:
   - it: refuses an empty txtOwnerId
     set:
       external-dns:
+        provider:
+          name: cloudflare
         txtOwnerId: ""
         domainFilters: [example.com]
         env:
@@ -56,6 +64,8 @@ tests:
   - it: refuses policy sync without domainFilters
     set:
       external-dns:
+        provider:
+          name: cloudflare
         txtOwnerId: ci
         env:
           - name: CF_API_TOKEN

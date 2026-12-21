@@ -10,6 +10,14 @@ a dash in it, so it is reached with `index` rather than a field selector.
 */}}
 {{- $ed := index .Values "external-dns" }}
 
+{{/*
+The provider has no default. Upstream falls back to `aws` when provider.name is absent, so an
+omitted provider would not fail: it would run the wrong provider. Fail instead.
+*/}}
+{{- if not (and (kindIs "map" $ed.provider) $ed.provider.name) }}
+{{- fail "external-dns: external-dns.provider.name is required and has no default. Name the DNS provider, for example provider: {name: cloudflare}; any provider the upstream chart supports is accepted." }}
+{{- end }}
+
 {{- if not $ed.txtOwnerId }}
 {{- fail "external-dns: external-dns.txtOwnerId is required. Two clusters sharing a DNS zone without distinct owner IDs will overwrite each other's records." }}
 {{- end }}

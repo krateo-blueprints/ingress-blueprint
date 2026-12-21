@@ -21,6 +21,7 @@ target:
   # The key the CA certificate is written under in each target ConfigMap.
   key: ca.crt
   # namespaces: the namespaces to write the ConfigMap in. REQUIRED and deliberately not set
-  # here: a placeholder would satisfy the schema's `required` and let a claim that omits it
-  # through, to fail only at render time. An empty list is still refused at render: a Bundle
+  # here: Helm validates the merged values against the schema, so a placeholder would satisfy
+  # `required` for a direct `helm install` or `helm template` and hide the omission from the
+  # schema check. An empty list is still refused at render: a Bundle
   # without a namespace selector writes to every namespace in the cluster.

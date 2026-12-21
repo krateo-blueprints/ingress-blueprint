@@ -98,6 +98,33 @@ jobs:
           python3 -I hack/check_required_placeholders.py --self-test
           python3 -I hack/check_required_placeholders.py .
 
+  # The external-dns chart has no default provider, and holds that with a null that deletes the
+  # upstream default. How Helm treats such a null has differed between versions, and helm-unittest
+  # renders with its own engine, so this runs `helm template` under the Helm the composition
+  # controller embeds (v3.20.2, core-provider 2.13.181) and under a current v4.
+  external-dns-provider:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        helm: [v3.20.2, v4.3.3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Helm ${{ matrix.helm }}
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: ${{ matrix.helm }}
+
+      - name: Stamp the CHART_VERSION placeholder for CI
+        run: |
+          find . -type f -name Chart.yaml -not -path '*/charts/*' -not -path './.git/*' \
+            -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
+
+      - name: Omitted or nameless provider is refused, an explicit one renders
+        run: bash hack/check_external_dns_provider.sh
+
   # helm-unittest for every chart that has a tests/ directory. A failing test fails the job.
   unittest:
     runs-on: ubuntu-latest

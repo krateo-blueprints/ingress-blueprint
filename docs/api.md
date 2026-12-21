@@ -83,14 +83,21 @@ Schema title *Internal CA trust bundle*. `additionalProperties: false`. Required
 
 Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-dns`.
 
-- `external-dns` (required `domainFilters`, `txtOwnerId`, `env`; **not**
-  `additionalProperties: false`, so extra upstream values remain reachable):
-  - `provider.name` — enum `cloudflare`/`google`/`aws`/`azure`, default `cloudflare`.
-  - `domainFilters` — array of strings, default `[]`.
-  - `policy` — enum `sync`/`upsert-only`/`create-only`, default `upsert-only`.
+- `external-dns` (required `provider`, `domainFilters`, `txtOwnerId`, `env`). Only the keys
+  below are declared. A Helm render would accept other upstream chart values, but the generated
+  definition does not declare them, so the API server **drops** them from a claim; they never
+  reach the workload:
+  - `provider.name` — **required** non-empty string, no default. Not an enum: any provider the
+    pinned upstream chart accepts, passed as `--provider=<name>`. `provider` is required too.
+  - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.
+  - `extraArgs` — object (flag name to value), default `{}`, passed through to upstream.
+  - `domainFilters` — array of strings, **required**, no default.
+  - `policy` — enum `sync`/`upsert-only`/`create-only`. The schema's `default` says `upsert-only`,
+    but `values.yaml` sets `sync` and core-provider makes the generated default follow
+    `values.yaml`, so the default a claim gets is `sync`.
   - `sources` — array, item enum `gateway-httproute`/`service`/`ingress`/`gateway-grpcroute`,
     default `[gateway-httproute, service]`.
-  - `txtOwnerId` — string.
+  - `txtOwnerId` — string, **required**, no default.
   - `env` — array of objects (each requires `name`; optional `valueFrom.secretKeyRef` with
     required `name`, `key`).
 - `global` — Helm global values.

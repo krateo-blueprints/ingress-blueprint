@@ -15,8 +15,17 @@
 # The names are less pretty; they take effect.
 
 external-dns:
+  # The DNS provider has NO default: provider.name is required. `name: null` below is not a
+  # default: it DELETES upstream's own default (`aws`). Without it, a claim that omits the
+  # provider would render --provider=aws with no error, because Helm merges the subchart's
+  # defaults into these values before any template or guard runs and a parent chart cannot tell
+  # "absent" from upstream's default. With the key deleted, an omitted provider or a provider
+  # without a name fails the schema ("missing property 'name'"). The generated definition is
+  # not affected: core-provider only replaces defaults the schema declares and adds none.
+  # Any provider the upstream chart supports is accepted (--provider=<name>); provider
+  # settings go in `env` and `extraArgs`. Example: provider: {name: cloudflare}
   provider:
-    name: cloudflare
+    name: null
 
   # domainFilters: the zones this instance may manage. REQUIRED and deliberately not set here
   # (see the note on txtOwnerId and env below). An empty list lets external-dns modify every
@@ -45,9 +54,12 @@ external-dns:
 
   # txtOwnerId: written into ownership TXT records. MUST be unique per cluster sharing a zone,
   # or two clusters will overwrite each other's records. REQUIRED and deliberately not set here:
-  # a placeholder ("" or []) satisfies the schema's `required`, so a claim that omits the key
-  # would be accepted by the generated definition and fail only at render time. Required keys
-  # are therefore absent from this file; the render-time guards still refuse empty values.
+  # Helm validates the merged values against values.schema.json, so a placeholder ("" or [])
+  # here satisfies the schema's `required` for a direct `helm install` or `helm template` and
+  # hides the omission from the schema check. (core-provider does not copy values.yaml into the
+  # generated definition's defaults; it only replaces defaults the schema declares, so for a
+  # Composition the schema's own `default` is what matters.) Required keys are therefore absent
+  # from this file, and the render-time guards still refuse empty values.
 
   # env: the provider credential, read from a Secret placed out-of-band. REQUIRED and
   # deliberately not set here. Cloudflare expects CF_API_TOKEN; other providers use

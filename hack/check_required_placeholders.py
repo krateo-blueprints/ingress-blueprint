@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
-"""Fail when a chart's values.yaml carries an empty placeholder for a key its schema requires.
+"""Two contradictions between a chart's values.schema.json and its defaults, for a required key.
 
-Why: core-provider builds a chart's definition from values.schema.json and its defaults. A
-required key that values.yaml sets to "" or [] or {} (or null) is satisfied by the placeholder,
-so a claim that omits the key is accepted and fails only later, at render time. The key must be
-absent from values.yaml; the render-time guard stays as the second line.
+1. values.yaml sets the key to an empty placeholder ("", [], {} or null). Helm validates the
+   merged values against the schema, so the placeholder satisfies `required` for a direct
+   `helm install` or `helm template` and hides the omission from the schema check. (core-provider
+   does not copy values.yaml into the generated definition: it only replaces defaults the schema
+   already declares and adds none, so this is about Helm's own check, not the CRD.)
+2. The schema itself declares an empty `default` for the key. That one DOES reach the generated
+   definition: the apiserver fills the default in, `required` never fires, and the chart's
+   render-time guard then refuses the empty value, so the claim is accepted at admission and fails
+   later.
+
+Either way the key must be absent / without a default, so an omitted claim is refused up front;
+the render-time guard stays as the second line.
 
 Usage:  check_required_placeholders.py [repo-dir]     scan every <chart>/values.schema.json
         check_required_placeholders.py --self-test    prove the scan accepts and rejects
@@ -46,6 +54,21 @@ def empty_placeholders(schema, values, path="", chart=None):
     return found
 
 
+def empty_schema_defaults(schema, path=""):
+    """Paths of required keys whose schema declares an empty default."""
+    found = []
+    if not isinstance(schema, dict):
+        return found
+    props = schema.get("properties") or {}
+    for key in schema.get("required", []):
+        child = props.get(key)
+        if isinstance(child, dict) and "default" in child and child["default"] in EMPTY:
+            found.append(f"{path}/{key}")
+    for key, child in props.items():
+        found += empty_schema_defaults(child, f"{path}/{key}")
+    return found
+
+
 def scan(root):
     bad, charts = [], 0
     for sf in sorted(glob.glob(os.path.join(root, "*", "values.schema.json"))):
@@ -57,6 +80,8 @@ def scan(root):
         values = yaml.safe_load(open(vf)) or {}
         for p in empty_placeholders(schema, values, "", os.path.basename(os.path.dirname(sf))):
             bad.append(f"{os.path.dirname(sf)}: required {p} is an empty placeholder in values.yaml")
+        for p in empty_schema_defaults(schema):
+            bad.append(f"{os.path.dirname(sf)}: required {p} has an empty default in values.schema.json")
     return charts, bad
 
 
@@ -76,6 +101,14 @@ def self_test():
     assert empty_placeholders(deep, null, "", "other-chart") == [path]
     assert empty_placeholders(deep, null, "", None) == [path]
     assert empty_placeholders(deep, {"external-dns": {"provider": {"name": ""}}}, "", chart) == [path]
+    # A required key with an empty schema default is refused; a non-empty default, a default on a
+    # key that is not required, and no default are accepted.
+    sch = {"required": ["a", "b", "c"], "properties": {
+        "a": {"default": []}, "b": {"default": "x"}, "c": {}, "d": {"default": []},
+        "n": {"required": ["m"], "properties": {"m": {"default": ""}}}}}
+    assert empty_schema_defaults(sch) == ["/a", "/n/m"]
+    assert empty_schema_defaults({"properties": {"d": sch["properties"]["d"]}}) == []
+    assert empty_schema_defaults({"required": ["a"], "properties": {"a": {"default": False}}}) == []
     print("self-test ok")
 
 

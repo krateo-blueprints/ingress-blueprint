@@ -54,9 +54,12 @@ external-dns:
 
   # txtOwnerId: written into ownership TXT records. MUST be unique per cluster sharing a zone,
   # or two clusters will overwrite each other's records. REQUIRED and deliberately not set here:
-  # a placeholder ("" or []) satisfies the schema's `required`, so a claim that omits the key
-  # would be accepted by the generated definition and fail only at render time. Required keys
-  # are therefore absent from this file; the render-time guards still refuse empty values.
+  # Helm validates the merged values against values.schema.json, so a placeholder ("" or [])
+  # here satisfies the schema's `required` for a direct `helm install` or `helm template` and
+  # hides the omission from the schema check. (core-provider does not copy values.yaml into the
+  # generated definition's defaults; it only replaces defaults the schema declares, so for a
+  # Composition the schema's own `default` is what matters.) Required keys are therefore absent
+  # from this file, and the render-time guards still refuse empty values.
 
   # env: the provider credential, read from a Secret placed out-of-band. REQUIRED and
   # deliberately not set here. Cloudflare expects CF_API_TOKEN; other providers use

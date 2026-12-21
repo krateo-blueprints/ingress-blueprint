@@ -51,8 +51,7 @@
           "description": "Only these DNS zones may be modified. An empty list allows every zone the credential can reach, which is strongly discouraged on a shared account.",
           "items": {
             "type": "string"
-          },
-          "default": []
+          }
         },
         "policy": {
           "type": "string",

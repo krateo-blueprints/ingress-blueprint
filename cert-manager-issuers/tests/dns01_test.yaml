@@ -5,13 +5,19 @@ release:
   name: ci
   namespace: krateo-system
 tests:
-  # Golden: the Cloudflare shape. The snapshot under __snapshot__ was recorded from main
-  # BEFORE the template changed, so it pins the render byte for byte.
+  # Golden: the Cloudflare solver written through acmeDns01.solver. The snapshots under
+  # __snapshot__ were recorded from main's template, which rendered the removed
+  # acmeDns01.cloudflare shape, BEFORE the template changed; they are unchanged since.
   - it: renders the cloudflare values exactly as before
     set:
       acmeDns01:
         enabled: true
         email: ops@example.com
+        solver:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
     asserts:
       - matchSnapshot: {}
 
@@ -22,10 +28,11 @@ tests:
         email: ops@example.com
         name: custom-dns01
         server: https://acme-staging-v02.api.letsencrypt.org/directory
-        cloudflare:
-          apiTokenSecretRef:
-            name: my-token
-            key: tok
+        solver:
+          cloudflare:
+            apiTokenSecretRef:
+              name: my-token
+              key: tok
     asserts:
       - matchSnapshot: {}
 
@@ -75,19 +82,14 @@ tests:
           value: y
         documentIndex: 3
 
-  - it: the solver takes the place of the cloudflare shorthand
+  - it: requires the solver when enabled, naming the key
     set:
       acmeDns01:
         enabled: true
         email: ops@example.com
-        solver:
-          webhook:
-            groupName: acme.example.com
-            solverName: x
     asserts:
-      - notExists:
-          path: spec.acme.solvers[0].dns01.cloudflare
-        documentIndex: 3
+      - failedTemplate:
+          errorPattern: "acmeDns01.solver is not set"
 
   - it: rejects a solver with no key
     set:
@@ -109,4 +111,30 @@ tests:
           cloudDNS:
             project: p
     asserts:
-      - failedTemplate: {}
+      - failedTemplate:
+          errorPattern: "maxProperties: got 2, want 1"
+
+  - it: refuses the removed cloudflare value and shows the new shape
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        cloudflare:
+          apiTokenSecretRef:
+            name: cloudflare-api-token
+            key: api-token
+    asserts:
+      - failedTemplate:
+          errorPattern: "solver:\\s+cloudflare:\\s+apiTokenSecretRef:\\s+name: cloudflare-api-token\\s+key: api-token"
+
+  - it: refuses the removed cloudflare value even while disabled
+    set:
+      acmeDns01:
+        enabled: false
+        cloudflare:
+          apiTokenSecretRef:
+            name: x
+            key: y
+    asserts:
+      - failedTemplate:
+          errorPattern: "solver:\\s+cloudflare:\\s+apiTokenSecretRef"

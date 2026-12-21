@@ -51,8 +51,8 @@ Schema title *cert-manager and platform issuers*. `additionalProperties: false`.
   `gatewayRef.name` / `gatewayRef.namespace` (strings, `minLength: 1`).
 - `acmeDns01` (optional): `enabled` (boolean), `name` (string, default `krateo-acme-dns01`),
   `email` (string), `server` (string), `solver` (object with exactly one key, `minProperties: 1`,
-  `maxProperties: 1`, opaque inside), `cloudflare.apiTokenSecretRef` (required `name`, `key`;
-  used when `solver` is unset).
+  `maxProperties: 1`, opaque inside; required when `enabled`, checked at render). The former
+  `cloudflare` key is removed and fails the render.
 - `global` — Helm global values.
 
 ## Trust-manager

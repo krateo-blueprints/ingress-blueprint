@@ -51,18 +51,19 @@ acmeDns01:
   name: krateo-acme-dns01
   email: ""
   server: https://acme-v02.api.letsencrypt.org/directory
-  cloudflare:
-    apiTokenSecretRef:
-      # Must live in the namespace cert-manager runs in (its cluster resource namespace).
-      name: cloudflare-api-token
-      key: api-token
-  # Any other DNS provider: the ACME dns01 solver object, passed verbatim to the
-  # ClusterIssuer. Exactly one key (the provider), opaque inside; cert-manager validates
-  # it. When set, the `cloudflare` block above is ignored. Example:
+  # The ACME dns01 solver object, passed verbatim to the ClusterIssuer. Required when
+  # enabled; deliberately not set here. Exactly one key, the DNS provider, opaque inside;
+  # cert-manager validates it. Examples:
+  #
+  #   solver:
+  #     cloudflare:
+  #       apiTokenSecretRef:
+  #         name: cloudflare-api-token   # in cert-manager's cluster resource namespace
+  #         key: api-token
   #
   #   solver:
   #     route53:
   #       region: eu-west-1
   #       hostedZoneID: Z123
   #
-  # Unset by default (the Cloudflare shorthand applies).
+  # The former acmeDns01.cloudflare key was removed; setting it fails the render.

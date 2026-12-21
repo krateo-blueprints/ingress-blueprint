@@ -57,7 +57,7 @@ fixed in `values.yaml`:
 | `acme.gatewayRef.name` / `.namespace` | string | `krateo-gateway` / `krateo-system` | The Gateway that serves the HTTP-01 challenge (Gateway API, not Ingress). |
 | `acmeDns01.enabled` | boolean | `false` | Second ACME issuer solving DNS-01. Required for **wildcard** certificates, which HTTP-01 cannot issue. |
 | `acmeDns01.email` | string | `""` | Required when enabled. |
-| `acmeDns01.cloudflare.apiTokenSecretRef` | object | `cloudflare-api-token` / `api-token` | Reference to the out-of-band Secret holding the DNS API token, in cert-manager's cluster resource namespace. |
+| `acmeDns01.solver` | object | unset | **Required when enabled.** The ACME `dns01` solver, passed verbatim to the ClusterIssuer: exactly one key naming the DNS provider (`cloudflare`, `route53`, `cloudDNS`, `azureDNS`, `webhook`, ...) with that provider's configuration. cert-manager validates the inside; this chart lists no providers. Replaces the removed `acmeDns01.cloudflare` (setting that fails the render): `solver: {cloudflare: {apiTokenSecretRef: {name: cloudflare-api-token, key: api-token}}}`. The Secret lives in cert-manager's cluster resource namespace. |
 
 ## trust-manager
 

@@ -1,0 +1,106 @@
+renders a custom cloudflare secret reference exactly as before:
+  1: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: krateo-selfsigned-bootstrap
+    spec:
+      selfSigned: {}
+  2: |
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: krateo-root-ca
+      namespace: krateo-system
+    spec:
+      commonName: krateo-root-ca
+      duration: 87600h
+      isCA: true
+      issuerRef:
+        group: cert-manager.io
+        kind: ClusterIssuer
+        name: krateo-selfsigned-bootstrap
+      privateKey:
+        algorithm: ECDSA
+        rotationPolicy: Never
+        size: 256
+      renewBefore: 8760h
+      secretName: krateo-root-ca-key-pair
+  3: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: krateo-selfsigned-ca
+    spec:
+      ca:
+        secretName: krateo-root-ca-key-pair
+  4: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: custom-dns01
+    spec:
+      acme:
+        email: ops@example.com
+        privateKeySecretRef:
+          name: custom-dns01-account-key
+        server: https://acme-staging-v02.api.letsencrypt.org/directory
+        solvers:
+          - dns01:
+              cloudflare:
+                apiTokenSecretRef:
+                  key: tok
+                  name: my-token
+renders the cloudflare values exactly as before:
+  1: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: krateo-selfsigned-bootstrap
+    spec:
+      selfSigned: {}
+  2: |
+    apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: krateo-root-ca
+      namespace: krateo-system
+    spec:
+      commonName: krateo-root-ca
+      duration: 87600h
+      isCA: true
+      issuerRef:
+        group: cert-manager.io
+        kind: ClusterIssuer
+        name: krateo-selfsigned-bootstrap
+      privateKey:
+        algorithm: ECDSA
+        rotationPolicy: Never
+        size: 256
+      renewBefore: 8760h
+      secretName: krateo-root-ca-key-pair
+  3: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: krateo-selfsigned-ca
+    spec:
+      ca:
+        secretName: krateo-root-ca-key-pair
+  4: |
+    apiVersion: cert-manager.io/v1
+    kind: ClusterIssuer
+    metadata:
+      name: krateo-acme-dns01
+    spec:
+      acme:
+        email: ops@example.com
+        privateKeySecretRef:
+          name: krateo-acme-dns01-account-key
+        server: https://acme-v02.api.letsencrypt.org/directory
+        solvers:
+          - dns01:
+              cloudflare:
+                apiTokenSecretRef:
+                  key: api-token
+                  name: cloudflare-api-token

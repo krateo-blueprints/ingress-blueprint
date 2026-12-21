@@ -1,0 +1,140 @@
+suite: cert-manager-issuers ACME DNS-01 issuer
+templates:
+  - templates/clusterissuers.yaml
+release:
+  name: ci
+  namespace: krateo-system
+tests:
+  # Golden: the Cloudflare solver written through acmeDns01.solver. The snapshots under
+  # __snapshot__ were recorded from main's template, which rendered the removed
+  # acmeDns01.cloudflare shape, BEFORE the template changed; they are unchanged since.
+  - it: renders the cloudflare values exactly as before
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token
+              key: api-token
+    asserts:
+      - matchSnapshot: {}
+
+  - it: renders a custom cloudflare secret reference exactly as before
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        name: custom-dns01
+        server: https://acme-staging-v02.api.letsencrypt.org/directory
+        solver:
+          cloudflare:
+            apiTokenSecretRef:
+              name: my-token
+              key: tok
+    asserts:
+      - matchSnapshot: {}
+
+  - it: stays off by default
+    asserts:
+      - hasDocuments:
+          count: 3
+      - notEqual:
+          path: metadata.name
+          value: krateo-acme-dns01
+        documentIndex: 2
+
+  - it: passes a non-cloudflare solver through verbatim
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          route53:
+            region: eu-west-1
+            hostedZoneID: Z123
+            role: arn:aws:iam::000000000000:role/dns
+    asserts:
+      - equal:
+          path: spec.acme.solvers
+          value:
+            - dns01:
+                route53:
+                  region: eu-west-1
+                  hostedZoneID: Z123
+                  role: arn:aws:iam::000000000000:role/dns
+        documentIndex: 3
+
+  - it: does not look inside the solver
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          someFutureProvider:
+            anything: [1, 2]
+            nested:
+              x: y
+    asserts:
+      - equal:
+          path: spec.acme.solvers[0].dns01.someFutureProvider.nested.x
+          value: y
+        documentIndex: 3
+
+  - it: requires the solver when enabled, naming the key
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+    asserts:
+      - failedTemplate:
+          errorPattern: "acmeDns01.solver is not set"
+
+  - it: rejects a solver with no key
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver: {}
+    asserts:
+      - failedTemplate: {}
+
+  - it: rejects a solver with two keys
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        solver:
+          route53:
+            region: eu-west-1
+          cloudDNS:
+            project: p
+    asserts:
+      - failedTemplate:
+          errorPattern: "maxProperties: got 2, want 1"
+
+  - it: refuses the removed cloudflare value and shows the new shape
+    set:
+      acmeDns01:
+        enabled: true
+        email: ops@example.com
+        cloudflare:
+          apiTokenSecretRef:
+            name: cloudflare-api-token
+            key: api-token
+    asserts:
+      - failedTemplate:
+          errorPattern: "solver:\\s+cloudflare:\\s+apiTokenSecretRef:\\s+name: cloudflare-api-token\\s+key: api-token"
+
+  - it: refuses the removed cloudflare value even while disabled
+    set:
+      acmeDns01:
+        enabled: false
+        cloudflare:
+          apiTokenSecretRef:
+            name: x
+            key: y
+    asserts:
+      - failedTemplate:
+          errorPattern: "solver:\\s+cloudflare:\\s+apiTokenSecretRef"

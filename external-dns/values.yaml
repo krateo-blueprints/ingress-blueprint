@@ -15,20 +15,21 @@
 # The names are less pretty; they take effect.
 
 external-dns:
-  # The DNS provider has NO default: provider.name is required. The empty string below is not
-  # a default, it is a tripwire. Upstream falls back to `aws` when the key is absent, and a
-  # parent chart cannot tell "absent" from upstream's own default (Helm merges the subchart's
-  # defaults into these values before any template or guard runs), so an omitted provider would
-  # render --provider=aws with no error. An empty name overrides upstream's default and fails
-  # the schema (minLength 1), so omitting `provider` fails loudly instead.
+  # The DNS provider has NO default: provider.name is required. `name: null` below is not a
+  # default: it DELETES upstream's own default (`aws`). Without it, a claim that omits the
+  # provider would render --provider=aws with no error, because Helm merges the subchart's
+  # defaults into these values before any template or guard runs and a parent chart cannot tell
+  # "absent" from upstream's default. With the key deleted, an omitted provider or a provider
+  # without a name fails the schema ("missing property 'name'"). The generated definition is
+  # not affected: core-provider only replaces defaults the schema declares and adds none.
   # Any provider the upstream chart supports is accepted (--provider=<name>); provider
   # settings go in `env` and `extraArgs`. Example: provider: {name: cloudflare}
   provider:
-    name: ""
+    name: null
 
-  # Zones this instance may manage. Required — an empty list lets external-dns
-  # modify every zone the credential can reach.
-  domainFilters: []
+  # domainFilters: the zones this instance may manage. REQUIRED and deliberately not set here
+  # (see the note on txtOwnerId and env below). An empty list lets external-dns modify every
+  # zone the credential can reach, and is refused with policy sync.
 
   # sync = create AND delete records to match cluster state (records disappear
   # when their Service/Gateway does, including on teardown). upsert-only = never
@@ -51,12 +52,15 @@ external-dns:
     - gateway-httproute
     - service
 
-  # Written into ownership TXT records. MUST be unique per cluster sharing a zone,
-  # or two clusters will overwrite each other's records. Required.
-  txtOwnerId: ""
+  # txtOwnerId: written into ownership TXT records. MUST be unique per cluster sharing a zone,
+  # or two clusters will overwrite each other's records. REQUIRED and deliberately not set here:
+  # a placeholder ("" or []) satisfies the schema's `required`, so a claim that omits the key
+  # would be accepted by the generated definition and fail only at render time. Required keys
+  # are therefore absent from this file; the render-time guards still refuse empty values.
 
-  # The provider credential, read from a Secret placed out-of-band. Required.
-  # Cloudflare expects CF_API_TOKEN; other providers use different names.
+  # env: the provider credential, read from a Secret placed out-of-band. REQUIRED and
+  # deliberately not set here. Cloudflare expects CF_API_TOKEN; other providers use
+  # different names.
   #
   #   env:
   #     - name: CF_API_TOKEN
@@ -64,4 +68,3 @@ external-dns:
   #         secretKeyRef:
   #           name: cloudflare-api-token
   #           key: api-token
-  env: []

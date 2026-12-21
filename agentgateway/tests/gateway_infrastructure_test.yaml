@@ -1,0 +1,67 @@
+suite: gateway spec.infrastructure
+templates:
+  - templates/gateway.yaml
+tests:
+  - it: renders no infrastructure block when unset
+    documentIndex: 1
+    asserts:
+      - isKind:
+          of: Gateway
+      - notExists:
+          path: spec.infrastructure
+
+  - it: renders no infrastructure block when both maps are empty
+    documentIndex: 1
+    set:
+      gateway.infrastructure.annotations: {}
+      gateway.infrastructure.labels: {}
+    asserts:
+      - notExists:
+          path: spec.infrastructure
+
+  - it: renders annotations and labels under spec.infrastructure
+    documentIndex: 1
+    set:
+      gateway.infrastructure.annotations:
+        example.com/lb-setting: "on"
+        example.com/other: "x"
+      gateway.infrastructure.labels:
+        team: edge
+    asserts:
+      - equal:
+          path: spec.infrastructure.annotations
+          value:
+            example.com/lb-setting: "on"
+            example.com/other: "x"
+      - equal:
+          path: spec.infrastructure.labels
+          value:
+            team: edge
+
+  - it: renders only annotations when labels are unset
+    documentIndex: 1
+    set:
+      gateway.infrastructure.annotations:
+        example.com/lb-setting: "on"
+    asserts:
+      - exists:
+          path: spec.infrastructure.annotations
+      - notExists:
+          path: spec.infrastructure.labels
+
+  - it: keeps the Gateway's own metadata.annotations separate
+    documentIndex: 1
+    set:
+      gateway.annotations:
+        cert-manager.io/cluster-issuer: x
+      gateway.infrastructure.annotations:
+        example.com/lb-setting: "on"
+    asserts:
+      - equal:
+          path: metadata.annotations
+          value:
+            cert-manager.io/cluster-issuer: x
+      - equal:
+          path: spec.infrastructure.annotations
+          value:
+            example.com/lb-setting: "on"

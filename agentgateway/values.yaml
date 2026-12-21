@@ -19,6 +19,18 @@ gateway:
   #   addresses:
   #     - type: IPAddress
   #       value: 34.154.210.215
+  # Optional: annotations/labels for the resources agentgateway generates for this Gateway,
+  # including the cloud LoadBalancer Service (rendered as Gateway spec.infrastructure). This
+  # is how a cloud's LB settings are supplied; no cloud-specific keys are defaulted. Empty
+  # renders nothing. Example:
+  #   infrastructure:
+  #     annotations:
+  #       example.com/some-lb-setting: "value"
+  #     labels:
+  #       team: edge
+  infrastructure:
+    annotations: {}
+    labels: {}
   # Listeners passed through verbatim to the Gateway spec. The default is a single HTTP :80
   # listener, which serves ACME HTTP-01 challenges (cert-manager's gatewayHTTPRoute solver) and
   # HTTP-facing HTTPRoutes. For production add an HTTPS :443 listener with a cert-manager-issued

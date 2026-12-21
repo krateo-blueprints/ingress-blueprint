@@ -1,0 +1,76 @@
+suite: external-dns required values carry no placeholder
+templates:
+  - templates/guards.yaml
+  - "charts/external-dns/templates/deployment.yaml"
+release:
+  name: ed
+tests:
+  - it: values.yaml carries none of the required keys
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ci
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - isKind:
+          of: Deployment
+        template: charts/external-dns/templates/deployment.yaml
+
+  - it: refuses a claim that omits txtOwnerId
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "txtOwnerId"
+        template: templates/guards.yaml
+
+  - it: refuses a claim that omits env
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ci
+        domainFilters: [example.com]
+    asserts:
+      - failedTemplate:
+          errorPattern: "external-dns.env is required"
+        template: templates/guards.yaml
+
+  - it: refuses an empty txtOwnerId
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ""
+        domainFilters: [example.com]
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "txtOwnerId is required"
+        template: templates/guards.yaml
+
+  - it: refuses policy sync without domainFilters
+    set:
+      external-dns:
+        provider:
+          name: cloudflare
+        txtOwnerId: ci
+        env:
+          - name: CF_API_TOKEN
+            value: x
+    asserts:
+      - failedTemplate:
+          errorPattern: "domainFilters"
+        template: templates/guards.yaml

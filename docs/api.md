@@ -82,8 +82,10 @@ Schema title *Internal CA trust bundle*. `additionalProperties: false`. Required
 
 Schema title *ExternalDNS*. `additionalProperties: false`. Required: `external-dns`.
 
-- `external-dns` (required `provider`, `domainFilters`, `txtOwnerId`, `env`; **not**
-  `additionalProperties: false`, so extra upstream values remain reachable):
+- `external-dns` (required `provider`, `domainFilters`, `txtOwnerId`, `env`). Only the keys
+  below are declared. A Helm render would accept other upstream chart values, but the generated
+  definition does not declare them, so the API server **drops** them from a claim; they never
+  reach the workload:
   - `provider.name` — **required** non-empty string, no default. Not an enum: any provider the
     pinned upstream chart accepts, passed as `--provider=<name>`. `provider` is required too.
   - `provider.webhook` — object, passed through to upstream's out-of-tree provider sidecar.

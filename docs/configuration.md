@@ -100,11 +100,15 @@ because Helm cannot carry a curated top-level field into the subchart (see
 | `domainFilters` | list | `[]` | **Required.** Zones this instance may manage. An empty list allows every zone the credential can reach — strongly discouraged. |
 | `policy` | string | `upsert-only` | `sync` creates **and deletes** records to match cluster state (records vanish on teardown); `upsert-only` never deletes; `create-only` only adds. |
 | `sources` | list | `[gateway-httproute, service]` | Resources to derive records from. `gateway-httproute` is required for the agentgateway edge. |
-| `txtOwnerId` | string | `""` | **Required**, and must be unique per cluster sharing a zone, or clusters overwrite each other's records. |
-| `env` | list | `[]` | **Required.** The provider credential as env vars sourced from an out-of-band Secret. Cloudflare expects `CF_API_TOKEN`; other providers use their own names. |
+| `txtOwnerId` | string | none | **Required**, and must be unique per cluster sharing a zone, or clusters overwrite each other's records. |
+| `env` | list | none | **Required.** The provider credential as env vars sourced from an out-of-band Secret. Cloudflare expects `CF_API_TOKEN`; other providers use their own names. |
 
-The `external-dns` schema does not set `additionalProperties: false` on the subchart key, so
-any other upstream value remains reachable as an escape hatch.
+Only the keys in the table above are declared (`provider.name`, `provider.webhook`, `extraArgs`,
+`domainFilters`, `policy`, `sources`, `txtOwnerId`, `env`). Any other upstream chart value
+(for example `serviceAccount`, `secretConfiguration` or `resources` in the upstream chart) is **not**
+declared in the generated definition, so the API server drops it from a claim and it never reaches
+the workload. There is no escape hatch: a setting that is needed has to be declared in this
+schema first.
 
 ## gateway-api-crds
 

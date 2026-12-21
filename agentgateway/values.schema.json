@@ -42,6 +42,30 @@
             "type": "object"
           }
         },
+        "infrastructure": {
+          "type": "object",
+          "title": "Generated-resource metadata",
+          "description": "Optional. Rendered as Gateway spec.infrastructure (Gateway API v1). agentgateway copies these annotations and labels onto the Service, Deployment and ServiceAccount it generates for the Gateway, so cloud LoadBalancer settings can be set here. Keys under gateway.networking.k8s.io/ are ignored by the controller. Empty renders nothing.",
+          "additionalProperties": false,
+          "properties": {
+            "annotations": {
+              "type": "object",
+              "title": "Annotations",
+              "description": "Annotations for the generated resources, including the LoadBalancer Service. No cloud-specific defaults.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "labels": {
+              "type": "object",
+              "title": "Labels",
+              "description": "Labels for the generated resources, including the LoadBalancer Service.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
         "addresses": {
           "type": "array",
           "title": "Pinned addresses",

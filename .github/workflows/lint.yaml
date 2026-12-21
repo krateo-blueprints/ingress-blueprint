@@ -84,3 +84,41 @@ jobs:
           set -euo pipefail
           python3 -I hack/check_retracted_versions.py --self-test
           python3 -I hack/check_retracted_versions.py
+
+  # helm-unittest for every chart that has a tests/ directory. A failing test fails the job.
+  unittest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Helm
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          version: v3.19.0
+
+      - name: Install helm-unittest
+        run: helm plugin install https://github.com/helm-unittest/helm-unittest --version v1.3.0
+
+      - name: Stamp the CHART_VERSION placeholder for CI
+        run: |
+          find . -type f -name Chart.yaml -not -path '*/charts/*' -not -path './.git/*' \
+            -exec sed -i "s/CHART_VERSION/0.0.0-ci/g" {} +
+
+      - name: Run helm-unittest on every chart with tests
+        run: |
+          set -euo pipefail
+          found=0
+          while IFS= read -r -d '' td; do
+            dir=$(dirname "$td")
+            [ -f "$dir/Chart.yaml" ] || continue
+            found=$((found + 1))
+            echo "::group::${dir}"
+            helm dependency update "$dir"
+            helm unittest "$dir"
+            echo "::endgroup::"
+          done < <(find . -type d -name tests -not -path '*/charts/*' -not -path './.git/*' -print0)
+          echo "charts with tests: ${found}"
+          if [ "$found" -eq 0 ]; then
+            echo "::notice::no chart has a tests/ directory; nothing was run"
+          fi

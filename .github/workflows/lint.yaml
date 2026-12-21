@@ -50,9 +50,13 @@ jobs:
             dir=$(dirname "$cf")
             echo "::group::${dir}"
             helm dependency update "$dir" 2>/dev/null || true
-            helm template release "$dir" >/dev/null \
+            # Required values are not in values.yaml (a placeholder there would satisfy the
+            # schema's `required`), so a chart that has CI inputs under .ci/ is rendered with them.
+            vf=()
+            [ -f ".ci/$(basename "$dir").yaml" ] && vf=(-f ".ci/$(basename "$dir").yaml")
+            helm template release "$dir" "${vf[@]}" >/dev/null \
               || echo "::warning::helm template failed for ${dir} (may require values or private deps)"
-            helm lint "$dir" || true
+            helm lint "$dir" "${vf[@]}" || true
             echo "::endgroup::"
           done < <(find . -type f -name Chart.yaml -not -path '*/charts/*' -not -path './.git/*' -print0)
 
@@ -84,6 +88,15 @@ jobs:
           set -euo pipefail
           python3 -I hack/check_retracted_versions.py --self-test
           python3 -I hack/check_retracted_versions.py
+
+      # A required key that values.yaml sets to "" or [] is satisfied by the placeholder, so the
+      # generated definition would accept a claim that omits it. The self-test runs first and
+      # checks both that a clean tree is accepted and that a placeholder is refused.
+      - name: No empty placeholder for a required key
+        run: |
+          set -euo pipefail
+          python3 -I hack/check_required_placeholders.py --self-test
+          python3 -I hack/check_required_placeholders.py .
 
   # helm-unittest for every chart that has a tests/ directory. A failing test fails the job.
   unittest:

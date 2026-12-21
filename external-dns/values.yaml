@@ -18,9 +18,9 @@ external-dns:
   provider:
     name: cloudflare
 
-  # Zones this instance may manage. Required — an empty list lets external-dns
-  # modify every zone the credential can reach.
-  domainFilters: []
+  # domainFilters: the zones this instance may manage. REQUIRED and deliberately not set here
+  # (see the note on txtOwnerId and env below). An empty list lets external-dns modify every
+  # zone the credential can reach, and is refused with policy sync.
 
   # sync = create AND delete records to match cluster state (records disappear
   # when their Service/Gateway does, including on teardown). upsert-only = never
@@ -43,12 +43,15 @@ external-dns:
     - gateway-httproute
     - service
 
-  # Written into ownership TXT records. MUST be unique per cluster sharing a zone,
-  # or two clusters will overwrite each other's records. Required.
-  txtOwnerId: ""
+  # txtOwnerId: written into ownership TXT records. MUST be unique per cluster sharing a zone,
+  # or two clusters will overwrite each other's records. REQUIRED and deliberately not set here:
+  # a placeholder ("" or []) satisfies the schema's `required`, so a claim that omits the key
+  # would be accepted by the generated definition and fail only at render time. Required keys
+  # are therefore absent from this file; the render-time guards still refuse empty values.
 
-  # The provider credential, read from a Secret placed out-of-band. Required.
-  # Cloudflare expects CF_API_TOKEN; other providers use different names.
+  # env: the provider credential, read from a Secret placed out-of-band. REQUIRED and
+  # deliberately not set here. Cloudflare expects CF_API_TOKEN; other providers use
+  # different names.
   #
   #   env:
   #     - name: CF_API_TOKEN
@@ -56,4 +59,3 @@ external-dns:
   #         secretKeyRef:
   #           name: cloudflare-api-token
   #           key: api-token
-  env: []

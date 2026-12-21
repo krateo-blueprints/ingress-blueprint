@@ -31,6 +31,26 @@ metadata:
   {{- end }}
 spec:
   gatewayClassName: {{ .Values.gatewayClassName }}
+  {{- with .Values.gateway.infrastructure }}
+  {{- if or .annotations .labels }}
+  {{/*
+    Gateway API spec.infrastructure: the standard way to put metadata on everything the
+    controller generates for this Gateway. agentgateway copies infrastructure.annotations /
+    .labels onto the generated Deployment, ServiceAccount and LoadBalancer Service, which is
+    where a cloud reads its LB settings. Omitted entirely when both maps are empty, so the
+    render is unchanged. No cloud-specific keys are defaulted here.
+  */}}
+  infrastructure:
+    {{- with .annotations }}
+    annotations:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+    {{- with .labels }}
+    labels:
+      {{- toYaml . | nindent 6 }}
+    {{- end }}
+  {{- end }}
+  {{- end }}
   {{- with .Values.gateway.addresses }}
   {{/*
     Pin the Gateway to a pre-reserved address. Omitted entirely when unset, so the

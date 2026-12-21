@@ -98,7 +98,7 @@ because Helm cannot carry a curated top-level field into the subchart (see
 | `provider.webhook` | object | unset | Upstream's out-of-tree provider sidecar, used with `provider.name: webhook`. Passed through untouched. |
 | `extraArgs` | object | `{}` | Extra external-dns flags (flag name to value; a list value repeats the flag), for provider settings that are not credentials. Passed through untouched. |
 | `domainFilters` | list | none | **Required, no default** (a claim that omits it is refused at admission). Zones this instance may manage. An empty list allows every zone the credential can reach — strongly discouraged. |
-| `policy` | string | `sync` | The schema's own default reads `upsert-only`, but `values.yaml` sets `sync` and the generated default follows `values.yaml`. `sync` creates **and deletes** records to match cluster state (records vanish on teardown); `upsert-only` never deletes; `create-only` only adds. |
+| `policy` | string | `upsert-only` | `upsert-only` never deletes records and is the default. `sync` is the explicit opt-in: it creates **and deletes** records to match cluster state (records vanish on teardown), and still needs `domainFilters`; `create-only` only adds. |
 | `sources` | list | `[gateway-httproute, service]` | Resources to derive records from. `gateway-httproute` is required for the agentgateway edge. |
 | `txtOwnerId` | string | none | **Required**, and must be unique per cluster sharing a zone, or clusters overwrite each other's records. |
 | `env` | list | none | **Required.** The provider credential as env vars sourced from an out-of-band Secret. Cloudflare expects `CF_API_TOKEN`; other providers use their own names. |

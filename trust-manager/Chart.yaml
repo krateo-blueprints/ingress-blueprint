@@ -6,7 +6,7 @@ description: >-
   the platform's Bundle once trust-manager's API is served.
 type: application
 version: CHART_VERSION
-appVersion: "v0.20.0"
+appVersion: "v0.26.0"
 home: https://krateo.io
 keywords: [krateo, platformops, tls, trust-manager, cert-manager]
 sources:
@@ -14,5 +14,5 @@ sources:
   - https://github.com/cert-manager/trust-manager
 dependencies:
   - name: trust-manager
-    version: "v0.20.0"
+    version: "v0.26.0"
     repository: https://charts.jetstack.io

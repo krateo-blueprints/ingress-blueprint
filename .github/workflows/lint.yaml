@@ -76,6 +76,30 @@ jobs:
           assert crds and not bad
           PY
 
+      # The root CA Certificate's Secret is the internal root key and cert-manager's owner reference
+      # (cert-manager blueprint enableCertificateOwnerRef) deletes it with the Certificate, so the
+      # Certificate must survive a release removal. Only that object: a blanket keep is a different change.
+      - name: Only the krateo-root-ca Certificate is kept in cert-manager-issuers
+        run: |
+          set -euo pipefail
+          helm template release cert-manager-issuers > /tmp/issuers-default.yaml
+          helm template release cert-manager-issuers --set acme.enabled=true --set acme.email=ci@example.com > /tmp/issuers-acme.yaml
+          python3 - <<'PY'
+          import yaml
+          kept, other = [], []
+          for f in ("/tmp/issuers-default.yaml", "/tmp/issuers-acme.yaml"):
+              for d in yaml.safe_load_all(open(f)):
+                  if not d:
+                      continue
+                  ann = d["metadata"].get("annotations") or {}
+                  name = f'{d["kind"]}/{d["metadata"]["name"]}'
+                  (kept if ann.get("helm.sh/resource-policy") == "keep" else other).append((f, name))
+          print("kept:", sorted(set(n for _, n in kept)))
+          print("not kept:", sorted(set(n for _, n in other)))
+          assert set(n for _, n in kept) == {"Certificate/krateo-root-ca"}
+          assert any(n.startswith("ClusterIssuer/") for _, n in other)
+          PY
+
       # retracted-versions.yaml is read by installer's pin gate, which fails closed on a file it
       # cannot parse; nothing else validates it. The self-test runs first and checks that a valid
       # entry and the empty list are ACCEPTED before it checks any rejection, so a validator that

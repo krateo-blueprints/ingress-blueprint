@@ -4,7 +4,10 @@ description: >-
   Krateo blueprint for the platform's cert-manager ClusterIssuers: an internal
   self-signed CA chain and, optionally, a public ACME issuer solving HTTP-01 through
   the Gateway API edge. Requires cert-manager to be installed first (the cert-manager
-  blueprint); it deliberately does NOT install it.
+  blueprint); it deliberately does NOT install it. The root CA Certificate
+  (krateo-root-ca) carries helm.sh/resource-policy keep, so uninstalling this chart
+  leaves the root CA key pair in place (cert-manager's owner reference, enabled by the
+  cert-manager blueprint, would otherwise delete the Secret with the Certificate).
 type: application
 version: CHART_VERSION
 appVersion: "v1.21.4"

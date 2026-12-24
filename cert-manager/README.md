@@ -1,6 +1,6 @@
 # cert-manager
 
-Installs [cert-manager](https://cert-manager.io/), which issues and renews TLS certificates in the cluster. Install it once per cluster.
+Installs [cert-manager](https://cert-manager.io/), which issues and renews TLS certificates in the cluster. **Install it only once per cluster.** Krateo doesn't refuse a second copy yet, and two of them would work on the same certificates. To check first, `kubectl get deployments -A -l app.kubernetes.io/name=cert-manager` must show nothing.
 It brings no certificate issuer: that's the `cert-manager-issuers` blueprint.
 
 ## What must exist first

@@ -1,7 +1,8 @@
 # trust-manager
 
 Installs [trust-manager](https://cert-manager.io/docs/trust/trust-manager/), which distributes trusted CA certificates to the namespaces of the cluster.
-Install it once per cluster. It brings no `Bundle`: the platform's own is in the `internal-ca-bundle` blueprint.
+**Install it only once per cluster.** Krateo doesn't refuse a second copy yet: the copy takes over the objects of the first, and deleting the copy
+removes the first trust-manager with them. To check first, `kubectl get deployments -A -l app.kubernetes.io/name=trust-manager` must show nothing. It brings no `Bundle`: the platform's own is in the `internal-ca-bundle` blueprint.
 
 ## What must exist first
 - **cert-manager**, which issues trust-manager's own certificate.

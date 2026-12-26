@@ -19,6 +19,21 @@ apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
   name: krateo-root-ca
+  annotations:
+    {{/*
+      Kept on uninstall and when a parent chart stops rendering this chart. Its Secret
+      (krateo-root-ca-key-pair) is the internal root CA's key pair, and the key is
+      deliberately never rotated (rotationPolicy: Never, 10 year duration, see below):
+      every certificate this CA signed, and internal-ca-bundle's trust anchor, depend
+      on it. Since ingress-blueprint #44 sets enableCertificateOwnerRef, cert-manager
+      makes this Certificate the owner of that Secret at the next issuance or renewal,
+      so deleting the Certificate would garbage-collect the root key. Keeping the
+      Certificate keeps the Secret. This guards Helm removal only: it does not stop
+      `kubectl delete certificate` or deleting the namespace. Scoped to this one object;
+      the other Certificates the platform issues are re-issuable and keep the
+      owner reference on purpose.
+    */}}
+    helm.sh/resource-policy: keep
   {{/*
     The CA Certificate must live in cert-manager's "cluster resource namespace",
     which defaults to the namespace cert-manager itself runs in — NOT a namespace

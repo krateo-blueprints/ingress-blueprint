@@ -51,9 +51,9 @@ subchart's values are rejected.
   Gateway API `HTTPRoute`s and `Service`s to an external provider.
 - **`trust-manager`** — installs the upstream trust-manager operator, its `Bundle` CRD and
   its admission webhook, and nothing else. It is versioned by this repository's tag, with
-  jetstack's version in `appVersion`: jetstack publishes the chart as `v0.20.0`, and a leading
+  jetstack's version in `appVersion`: jetstack publishes the chart as `v0.26.0`, and a leading
   `v` in a chart version does not survive the installer's and core-provider's version naming
-  (the CompositionDefinition served `vv0-20-0` while the installer looked for `v0-20-0`, so
+  (the CompositionDefinition served `vv0-26-0` while the installer looked for `v0-26-0`, so
   trust-manager was silently never installed).
 - **`internal-ca-bundle`** — renders one trust-manager `Bundle` that copies the internal CA's
   public certificate (`krateo-root-ca-key-pair`, key `ca.crt`) into a ConfigMap in each listed
